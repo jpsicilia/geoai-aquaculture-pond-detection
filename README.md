@@ -144,4 +144,4 @@ The strongest result came not from a more powerful model but from a more honest 
 
 ---
 
-<sub>Built by [José Pablo Pérez Cicilia](https://github.com/jpsicilia) · part of a portfolio toward the Copernicus Master in Digital Earth. Honest about what worked and what did not.</sub>
+<sub>Built by [José Pablo Pérez Cicilia](https://github.com/jpsicilia)
