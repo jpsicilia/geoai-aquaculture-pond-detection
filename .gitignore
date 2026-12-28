@@ -1,0 +1,48 @@
+# Environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+build/
+dist/
+*.egg-info/
+.DS_Store
+
+# Challenge data (CC-BY-SA 4.0, download from Zindi) and derived data: never committed.
+# Only data/README.md and the validation folds (IDs only) are versioned.
+/data/*
+!/data/README.md
+!/data/splits/
+Train.csv
+Test.csv
+SampleSubmission.csv
+submission*.csv
+/*.csv
+*.zip
+*.parquet
+*.npz
+*.npy
+*.pkl
+
+# Run outputs (predictions, logs, checksums)
+outputs/
+
+# Model weights and checkpoints
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.joblib
+
+# Credentials
+kaggle.json
+.kaggle/
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
