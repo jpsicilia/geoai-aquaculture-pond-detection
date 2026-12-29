@@ -20,6 +20,14 @@ values), written by `make missingness`:
 `test_observed_windows.csv` (pixels per start month and length of the observed
 window), `test_missingness_by_month.csv` and `test_missingness_summary.csv`.
 
+## `exploratory_raw_vs_features.csv`
+
+Exploratory, defined after seeing the results (docs/EXPERIMENTS.md, X01): paired
+differences all 85 − raw 144 and means + water − raw 144, both with consecutive-window
+augmentation, for both variants. Computed from `seed_scores.csv` without retraining by
+`scripts/experiments/exploratory_raw_vs_features.py`, with the same interval as
+`paired_differences.csv`.
+
 ## `reimplementation_original/` and `reimplementation_fixed/`
 
 Output of `scripts/experiments/controlled_experiment.py` (a reimplementation;

@@ -177,3 +177,29 @@ consecutive windows, means + water score 0.0034 higher than percentiles + water
 (95 % CI [0.0022, 0.0045], 10/10 seeds; `results/reimplementation_original/paired_differences.csv`),
 below the 0.005 margin fixed beforehand. The conclusion does not change:
 percentiles are not confirmed under augmentation.
+
+## X01 — Engineered features vs. raw bands under window augmentation (exploratory)
+
+Date: 2026-12-28. **Exploratory, defined after seeing the results** of R01,
+where raw bands with consecutive-window augmentation (0.965) scored close to
+the best feature sets (0.966). Not pre-registered; the R01 criterion above is
+unchanged. No new training: `scripts/experiments/exploratory_raw_vs_features.py`
+reads `seed_scores.csv` of both variants and applies the same paired interval
+and labels as `paired_differences.csv` (10 seeds, t-interval, ±0.005 margin).
+Output: `results/exploratory_raw_vs_features.csv`.
+
+Paired difference A − B, both with consecutive-window augmentation:
+
+| Variant | A − B | Mean | 95 % CI | Seeds A higher | Label |
+|---|---|---|---|---|---|
+| original | all 85 − raw 144 | +0.0010 | [0.0000, 0.0020] | 7/10 | A better than B (inside 0.005 margin) |
+| original | means + water − raw 144 | +0.0010 | [−0.0002, 0.0021] | 7/10 | no practical difference |
+| fixed | all 85 − raw 144 | +0.0007 | [−0.0004, 0.0018] | 6/10 | no practical difference |
+| fixed | means + water − raw 144 | +0.0014 | [0.0002, 0.0026] | 8/10 | A better than B (inside 0.005 margin) |
+
+(The lower bound of the first row is +0.000008, so the interval excludes 0.)
+
+Reading: with window augmentation, the engineered feature sets beat the raw
+bands by at most 0.0014 on average, and every interval lies inside ±0.005 in
+both variants. In this validation the difference is below the margin; it says
+nothing about the residual period or region shift.

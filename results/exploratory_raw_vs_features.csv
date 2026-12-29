@@ -1,0 +1,5 @@
+variant,A,B,mean_diff,sd_diff,ci95_low,ci95_high,seeds_A_higher,n_seeds,inside_margin,verdict
+original,all_85+consecutive_windows,raw_144+consecutive_windows,0.000987700933571345,0.001370189870539625,7.59424458578596e-06,0.001967807622556904,7,10,True,A better than B (inside 0.005 margin)
+original,means_water+consecutive_windows,raw_144+consecutive_windows,0.0009561988314885972,0.0016186153827722723,-0.00020160841673258804,0.0021140060797097825,7,10,True,no practical difference
+fixed,all_85+consecutive_windows,raw_144+consecutive_windows,0.0007152696280143145,0.0015418322397816506,-0.00038761408467029236,0.0018181533406989214,6,10,True,no practical difference
+fixed,means_water+consecutive_windows,raw_144+consecutive_windows,0.0013851184545843776,0.001671596826573614,0.00018941319778912735,0.002580823711379628,8,10,True,A better than B (inside 0.005 margin)
