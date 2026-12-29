@@ -52,3 +52,4 @@ kaggle.json
 
 # Frozen synthetic test inputs (no challenge data)
 !/tests/data/pipeline_input/*.csv
+!/tests/data/submission_reference.csv
