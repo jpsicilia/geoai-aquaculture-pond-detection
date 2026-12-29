@@ -1,20 +1,32 @@
 """
-pipeline.py — Reproducible end-to-end pipeline (public LB 0.907, final 0.9109).
+pipeline.py — the pipeline submitted to the challenge, kept as submitted.
+
+With the environment in requirements.txt it writes the submitted file byte for
+byte (SHA-256 8d4e7c10ed2060b294023296d4a0f87e17b57381226d5b6cf47a6453dbd85df9;
+check with `make verify-submission`). That file scored 0.9109 on the public
+and 0.9092 on the private leaderboard.
 
 Run:
-    python pipeline.py
-with Train.csv, Test.csv and SampleSubmission.csv in the working directory.
+    python -m aquaponds.pipeline --data-dir data/raw --out outputs/submission.csv
+Without arguments it reads Train.csv, Test.csv and SampleSubmission.csv from the
+current folder and writes submission.csv there (the original behaviour).
 
 Pipeline:
-    1. Build domain-invariant features (see features.py).
-    2. Rank features by transferability and keep the top 18.
-    3. Train a regularised LightGBM with missing-data augmentation
-       (train copies are masked to mimic the test set's monthly gaps).
-    4. Optional: one round of confident self-training (test-time adaptation),
-       which took the score from 0.907 to 0.9109.
-    5. Write the submission using the fixed 0.5 threshold required by the rules.
-
-Everything is seeded; re-running reproduces the leaderboard score exactly.
+    1. Build the 85 features (features.build_features). The water frequencies
+       are kept as submitted, divided by 12 months (Known issues, README).
+    2. Rank the features by transferability and keep the top 18. The ranking
+       uses the unlabelled test features, so it is transductive. How N = 18 was
+       chosen was not recorded.
+    3. LightGBM, 3 seeds x 5 stratified folds. Each training fold is used once
+       complete and twice with artificial gaps: each month is dropped
+       independently, all 12 bands at once, at the test set's missing rate for
+       that month. This is not the test design (one window of 4-6 consecutive
+       observed months plus optical-only gaps; see masks.mask_windows).
+    4. Confident self-training, 4 iterations: test pixels with probability
+       >= 0.85 or <= 0.15 are added as pseudo-labels weighted by confidence and
+       the ensemble is retrained. How the 0.85 threshold was chosen was not
+       recorded. Public leaderboard before and after this step: 0.907 and 0.9109.
+    5. Submission with the fixed 0.5 threshold required by the rules.
 """
 
 import argparse
@@ -30,7 +42,7 @@ from aquaponds.features import build_features, rank_transferability
 SEED = 42
 N_FEATURES = 18
 SEEDS = [42, 7, 2024]  # ensemble over 3 seeds x 5 folds
-SELF_TRAINING = True  # set False for the plain 0.907 model
+SELF_TRAINING = True  # False skips step 4
 
 LGBM_PARAMS = dict(
     n_estimators=400,
@@ -49,8 +61,10 @@ LGBM_PARAMS = dict(
 
 
 def mask_like_test(df, raw_cols, test_miss, rng):
-    """Inject missing months into a training copy at the test set's monthly
-    rates, so the model learns to cope with partial observations."""
+    """Drop months from a training copy, each month independently and with all
+    12 bands at once, with probability equal to the test set's missing rate
+    for that month. Independent months, not the consecutive windows of the
+    test set (see masks.mask_windows)."""
     d = df.copy()
     for m in range(1, 13):
         cols = [c for c in raw_cols if c.endswith(f"_{m:02d}")]
@@ -85,9 +99,9 @@ def train_and_predict(tr, te, cols, raw_cols, y, test_miss, extra_X=None, extra_
 
 
 def self_train(tr, te, cols, raw_cols, y, test_miss, base_pred, threshold=0.85, iters=4, weight_scale=0.5):
-    """Confident self-training (a tree-friendly form of test-time adaptation):
-    add the most confident test predictions as pseudo-labels, weighted by
-    confidence, and retrain. Took the score from 0.907 to 0.9109."""
+    """Confident self-training (pseudo-labelling): for `iters` iterations, add
+    the test pixels with probability >= threshold or <= 1 - threshold as
+    pseudo-labels, weighted by confidence, and retrain the whole ensemble."""
     X_test = build_features(te, raw_cols)[cols]
     p = base_pred.copy()
     for _ in range(iters):

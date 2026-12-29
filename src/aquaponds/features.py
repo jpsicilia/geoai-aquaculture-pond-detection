@@ -10,15 +10,19 @@ This module turns each pixel's 12-month x 12-band satellite time series into a
 compact set of descriptors chosen to be ROBUST to that shift. Two design
 decisions matter most:
 
-  1. Sentinel values (-9999, i.e. "no observation") become NaN and every
-     temporal statistic is computed NaN-aware, so a pixel seen in 5 months is
-     comparable to one seen in 12.
+  1. Sentinel values (-9999, i.e. "no observation") become NaN and the
+     per-index statistics (mean, min, max, std, percentiles) are computed over
+     the observed months only. Known issue: the submitted water frequencies
+     (freq_*, water_persist and the two interactions built on freq_ndwi) divide
+     by all 12 months; see `build_features(water_frequency=...)` and the README.
 
-  2. PERCENTILE descriptors (median, p25, p75) are preferred over the mean.
-     The test set is missing *different* months than training, so a mean over a
-     handful of randomly observed months is noisy; a percentile is far more
-     stable to *which* months happen to be present. This single change drove the
-     largest leaderboard gain (0.881 -> 0.907).
+  2. PERCENTILE descriptors (median, p25, p75) were added because they should
+     depend less on *which* months are observed. On the public leaderboard,
+     replacing mean-type statistics with percentiles went from 0.881 to 0.907
+     (it is not recorded whether the 0.881 submission already used the
+     missing-data augmentation, so this gain may mix both). The controlled
+     experiment (docs/EXPERIMENTS.md, R01) does not confirm it under
+     augmentation, the setting of the final pipeline.
 
 All indices are standard water / vegetation / red-edge formulas; no external
 data is used, in line with the competition rules.
@@ -70,13 +74,24 @@ def _monthly_indices(d: pd.DataFrame) -> dict:
     return {k: np.column_stack(v) for k, v in stacks.items()}
 
 
-def build_features(df: pd.DataFrame, feature_cols: list[str]) -> pd.DataFrame:
-    """Build the domain-invariant feature table for a raw challenge dataframe.
+def _observed_fraction(wet: np.ndarray, observed: np.ndarray) -> np.ndarray:
+    """Fraction of observed months that are wet; NaN when no month is observed."""
+    n = observed.sum(axis=1)
+    return np.where(n > 0, (wet & observed).sum(axis=1) / np.maximum(n, 1), np.nan)
+
+
+def build_features(df: pd.DataFrame, feature_cols: list[str], water_frequency: str = "submitted") -> pd.DataFrame:
+    """Build the 85-feature table for a raw challenge dataframe.
 
     Parameters
     ----------
     df : raw Train/Test dataframe (must contain the 144 band_month columns).
     feature_cols : the 144 raw band_month column names (used to mask -9999).
+    water_frequency : "submitted" (default) keeps the behaviour of the submitted
+        pipeline: freq_ndwi, freq_mndwi, freq_awei and water_persist divide by
+        all 12 months, because ``x > 0`` turns a missing month into False.
+        "observed" divides by the number of observed months (NaN if none).
+        Only these four features and permwater_x_max / algae_in_water change.
 
     Returns
     -------
@@ -102,10 +117,20 @@ def build_features(df: pd.DataFrame, feature_cols: list[str]) -> pd.DataFrame:
 
     # --- Water-persistence features (physical signature of a managed pond) ---
     ndwi, mndwi, awei = st["NDWI"], st["MNDWI"], st["AWEI"]
-    out["freq_ndwi"] = np.nanmean(ndwi > 0, axis=1)  # fraction of wet months
-    out["freq_mndwi"] = np.nanmean(mndwi > 0, axis=1)
-    out["freq_awei"] = np.nanmean(awei > 0, axis=1)
-    out["water_persist"] = np.nanmean((ndwi > 0) & (mndwi > 0), axis=1)
+    if water_frequency == "submitted":
+        # As submitted (known issue): NaN > 0 is False, so these divide by 12 months.
+        out["freq_ndwi"] = np.nanmean(ndwi > 0, axis=1)  # fraction of wet months
+        out["freq_mndwi"] = np.nanmean(mndwi > 0, axis=1)
+        out["freq_awei"] = np.nanmean(awei > 0, axis=1)
+        out["water_persist"] = np.nanmean((ndwi > 0) & (mndwi > 0), axis=1)
+    elif water_frequency == "observed":
+        on, om, oa = ~np.isnan(ndwi), ~np.isnan(mndwi), ~np.isnan(awei)
+        out["freq_ndwi"] = _observed_fraction(ndwi > 0, on)
+        out["freq_mndwi"] = _observed_fraction(mndwi > 0, om)
+        out["freq_awei"] = _observed_fraction(awei > 0, oa)
+        out["water_persist"] = _observed_fraction((ndwi > 0) & (mndwi > 0), on & om)
+    else:
+        raise ValueError(f"water_frequency must be 'submitted' or 'observed', not {water_frequency!r}")
     out["water_stability"] = 1.0 / (np.nanstd(ndwi, axis=1) + _EPS)
 
     # --- Interaction features: permanent water that is also strongly water ---
@@ -125,6 +150,9 @@ def rank_transferability(X_train: pd.DataFrame, X_test: pd.DataFrame, y: np.ndar
     The selection score rewards discrimination and penalises domain leakage
     twice as hard, so only features that are BOTH predictive and invariant rank
     at the top. This is a feature-level form of adversarial validation.
+
+    Transductive: the domain AUC uses the unlabelled test features (never test
+    labels). In the pipeline the label AUC uses all training labels.
     """
     from sklearn.metrics import roc_auc_score
 
