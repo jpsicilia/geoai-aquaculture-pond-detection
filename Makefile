@@ -42,3 +42,9 @@ missingness:
 experiment:
 	$(PYTHON) scripts/experiments/controlled_experiment.py --variant original --data-dir $(DATA_DIR) --out outputs/r01/original
 	$(PYTHON) scripts/experiments/controlled_experiment.py --variant fixed --data-dir $(DATA_DIR) --out outputs/r01/fixed
+
+.PHONY: figures
+
+# README figures, made from results/ only (no challenge data needed).
+figures:
+	$(PYTHON) scripts/figures/make_figures.py --results results --out figures
