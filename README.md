@@ -13,6 +13,8 @@ Pixel-level detection of aquaculture ponds from monthly Sentinel-1/2 time series
 
 Scores are 10-seed means of the controlled experiment (reimplementation, `results/reimplementation_original/`); details below.
 
+## Quick start
+
 ```bash
 pip install -e ".[dev,figures]"   # Python 3.12 or 3.14
 make test                         # synthetic pixels, no challenge data needed
@@ -200,8 +202,7 @@ Software citation metadata: `CITATION.cff`.
 
 ## Use of AI
 
-<!-- Draft written by the author; pending the author's confirmation. -->
-Code in this repository was developed with the help of Claude (Anthropic), including the re-implementation of the controlled experiment and the draft of its decision criterion. I reviewed the results and take responsibility for the content.
+Code and documentation in this repository were developed with the help of Claude (Anthropic), including the re-implementation of the controlled experiment and the draft of its decision criterion. I take responsibility for the content.
 
 ## Acknowledgements
 
