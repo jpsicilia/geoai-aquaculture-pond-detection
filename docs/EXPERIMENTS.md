@@ -120,12 +120,12 @@ Score under test-like masks, `original` variant (features as submitted):
 
 | Feature set | No augmentation | Independent months | Consecutive windows |
 |---|---|---|---|
-| Raw 144 bands | 0.716 ± 0.007 | 0.960 ± 0.001 | 0.965 ± 0.002 |
+| Raw 144 bands | 0.716 ± 0.007 | 0.960 ± 0.001 | 0.965 ± 0.001 |
 | Means + water | 0.929 ± 0.003 | 0.965 ± 0.002 | 0.966 ± 0.002 |
 | Percentiles + water | 0.943 ± 0.003 | 0.962 ± 0.002 | 0.963 ± 0.002 |
 | All 85 | 0.940 ± 0.003 | 0.965 ± 0.002 | 0.966 ± 0.002 |
 | Top-18, global | 0.933 ± 0.002 | 0.949 ± 0.001 | 0.951 ± 0.002 |
-| Top-18, per fold | 0.933 ± 0.003 | 0.949 ± 0.002 | 0.950 ± 0.003 |
+| Top-18, per fold | 0.933 ± 0.003 | 0.949 ± 0.001 | 0.950 ± 0.002 |
 
 The reimplementation differs from the paper's values by up to 0.010
 (means + water, no augmentation: 0.929 vs. 0.939).
@@ -152,7 +152,7 @@ train 0.987 ± 0.001 / 0.951 ± 0.002; window-masked train vs. test
 - Percentiles: not confirmed under augmentation, the setting of the final
   pipeline; without augmentation they outperform means by 0.013 (10/10 seeds).
   It is not recorded whether the 0.881 submission already used augmentation;
-  the 0.907 submission did (docstring of `src/pipeline.py`). The leaderboard
+  the 0.907 submission did (docstring of `src/aquaponds/pipeline.py`). The leaderboard
   gain 0.881 → 0.907 may therefore mix percentiles and augmentation.
 - Top-18: not confirmed in any setting; using all features scores higher in
   the controlled validation. Choosing the top-18 inside each training fold
