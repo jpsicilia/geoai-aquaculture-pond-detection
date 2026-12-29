@@ -169,3 +169,11 @@ above did not say how to label an interval that excludes 0 and also lies
 entirely inside ±0.005. Such comparisons are reported with both facts, for
 example "B better than A (inside 0.005 margin)". The original criterion is
 left unchanged above.
+
+**Note on the final paper (2026-12-28).** The paper (final version) says that,
+offline, percentiles and mean-type statistics "did not differ" (0.965 vs.
+0.967, one run, consecutive-window augmentation). Over 10 seeds with
+consecutive windows, means + water score 0.0034 higher than percentiles + water
+(95 % CI [0.0022, 0.0045], 10/10 seeds; `results/reimplementation_original/paired_differences.csv`),
+below the 0.005 margin fixed beforehand. The conclusion does not change:
+percentiles are not confirmed under augmentation.
