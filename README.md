@@ -116,6 +116,12 @@ python src/pipeline.py          # writes submission.csv
 
 Runtime: a few minutes on CPU. The pipeline is fully seeded; re-running reproduces the leaderboard score.
 
+Verified environment: `requirements.txt` pins the exact versions (CPython 3.14.4, Linux x86_64) with which `src/pipeline.py` reproduced the submitted file byte for byte on 2026-12-28. SHA-256 of `submission.csv`:
+
+```
+8d4e7c10ed2060b294023296d4a0f87e17b57381226d5b6cf47a6453dbd85df9
+```
+
 > **Data.** The challenge data is released under CC-BY-SA 4.0 by the organisers and is **not redistributed here**. Download it from the [challenge page](https://zindi.africa/competitions/geoai-challenge-aquaculture-ponds-identification) and place the CSVs as above.
 
 ---
