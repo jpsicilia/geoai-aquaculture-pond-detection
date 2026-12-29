@@ -7,7 +7,10 @@ purpose. Do not merge them: they come from different code.
 
 Values reported in the SBSR 2027 paper (controlled experiment and adversarial
 AUCs). They were produced by the original experiment script, which was lost.
-Check them again against the final version of the paper.
+Checked on 2026-12-28 against the final version of the paper, the one in
+Galoá (`SBSR2027_FINAL_v3_PerezCicilia.pdf`, 3 pages, SHA-256
+`13565affdb68261b904828e4afd4d7b088be4ba5dd32689b65b17bbff4ad173e`): every
+value in this file appears unchanged there.
 `top18` is the competition's global top-18 selection.
 
 ## `test_*.csv`
