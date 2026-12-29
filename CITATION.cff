@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below and, if relevant, this repository."
+title: "Aquaculture pond detection under temporal domain shift (aquaponds)"
+type: software
+authors:
+  - family-names: "Pérez Cicilia"
+    given-names: "José Pablo"
+version: "0.1.0"
+license: MIT
+repository-code: "https://github.com/jpsicilia/geoai-aquaculture-pond-detection"
+preferred-citation:
+  type: conference-paper
+  title: "Temporal domain shift and structured missingness in Sentinel-1/2 time series for aquaculture pond detection"
+  authors:
+    - family-names: "Pérez Cicilia"
+      given-names: "José Pablo"
+  year: 2027
+  collection-title: "Simpósio Brasileiro de Sensoriamento Remoto (SBSR 2027)"
+  conference:
+    name: "Simpósio Brasileiro de Sensoriamento Remoto (SBSR 2027)"
+    city: "Fortaleza"
+    country: "BR"
+    date-start: "2027-04-25"
+    date-end: "2027-04-28"
+  notes: "Accepted at SBSR 2027; not yet published."

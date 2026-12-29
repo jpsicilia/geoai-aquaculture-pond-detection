@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aquaponds"
+version = "0.1.0"
+description = "Aquaculture pond detection from Sentinel-1/2 time series under temporal domain shift and structured missingness"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "José Pablo Pérez Cicilia" }]
+# Only the Python versions tested in CI (3.12 and 3.14). requirements.txt pins
+# the exact environment (CPython 3.14.4) that reproduced the submission.
+requires-python = ">=3.12,!=3.13.*,<3.15"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scikit-learn>=1.4",
+    "lightgbm>=4.0",
+]
+
+[project.optional-dependencies]
+figures = ["matplotlib>=3.8"]
+dev = ["pytest>=8", "ruff>=0.8", "pre-commit>=3"]
+
+[project.urls]
+Repository = "https://github.com/jpsicilia/geoai-aquaculture-pond-detection"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.pytest.ini_options]
+minversion = "8"
+testpaths = ["tests"]
+addopts = ["-ra"]
+
+[tool.codespell]
+# "te" and "tr" are the test and train data frames.
+ignore-words-list = "te,tr"

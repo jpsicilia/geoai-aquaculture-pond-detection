@@ -1,6 +1,7 @@
 # Exact environment that reproduced the submitted file byte for byte
 # (SHA-256 8d4e7c10ed2060b294023296d4a0f87e17b57381226d5b6cf47a6453dbd85df9),
-# checked 2026-12-28 with CPython 3.14.4 on Linux x86_64. The versions used during
+# checked 2026-12-28 with CPython 3.14.4 on Linux x86_64 (shap removed and re-checked the
+# same day). The versions used during
 # the competition were not recorded.
 cloudpickle==3.1.3
 contourpy==1.4.0
@@ -19,8 +20,5 @@ pyparsing==3.3.4
 python-dateutil==4.0.0
 scikit-learn==1.10.0
 scipy==1.18.1
-shap==0.54.1
-slicer==0.0.8
 threadpoolctl==3.8.0
-tqdm==4.70.2
 tzdata==2026.6

@@ -53,9 +53,7 @@ def _monthly_indices(d: pd.DataFrame) -> dict:
         # Water indices — a pond is permanent, managed water.
         stacks.setdefault("NDWI", []).append((g - n) / (g + n + _EPS))
         stacks.setdefault("MNDWI", []).append((g - s1) / (g + s1 + _EPS))
-        stacks.setdefault("AWEI", []).append(
-            (b + 2.5 * g - 1.5 * (n + s1) - 0.25 * s2) / 10000.0
-        )
+        stacks.setdefault("AWEI", []).append((b + 2.5 * g - 1.5 * (n + s1) - 0.25 * s2) / 10000.0)
         stacks.setdefault("NDWIre", []).append((g - re2) / (g + re2 + _EPS))
         # Vegetation — distinguishes ponds from surrounding crops/wetland.
         stacks.setdefault("NDVI", []).append((n - r) / (n + r + _EPS))
@@ -104,7 +102,7 @@ def build_features(df: pd.DataFrame, feature_cols: list[str]) -> pd.DataFrame:
 
     # --- Water-persistence features (physical signature of a managed pond) ---
     ndwi, mndwi, awei = st["NDWI"], st["MNDWI"], st["AWEI"]
-    out["freq_ndwi"] = np.nanmean(ndwi > 0, axis=1)       # fraction of wet months
+    out["freq_ndwi"] = np.nanmean(ndwi > 0, axis=1)  # fraction of wet months
     out["freq_mndwi"] = np.nanmean(mndwi > 0, axis=1)
     out["freq_awei"] = np.nanmean(awei > 0, axis=1)
     out["water_persist"] = np.nanmean((ndwi > 0) & (mndwi > 0), axis=1)
@@ -113,15 +111,11 @@ def build_features(df: pd.DataFrame, feature_cols: list[str]) -> pd.DataFrame:
     # --- Interaction features: permanent water that is also strongly water ---
     out["permwater_x_max"] = out["freq_ndwi"] * out["NDWI_max"]
     out["algae_in_water"] = out["freq_ndwi"] * out["NDRE_mean"]
-    out["cv_water"] = np.nanstd(ndwi, axis=1) / (
-        np.abs(np.nanmean(ndwi, axis=1)) + _EPS
-    )
+    out["cv_water"] = np.nanstd(ndwi, axis=1) / (np.abs(np.nanmean(ndwi, axis=1)) + _EPS)
     return out
 
 
-def rank_transferability(
-    X_train: pd.DataFrame, X_test: pd.DataFrame, y: np.ndarray
-) -> pd.DataFrame:
+def rank_transferability(X_train: pd.DataFrame, X_test: pd.DataFrame, y: np.ndarray) -> pd.DataFrame:
     """Score every feature on two axes and rank by net transferability.
 
     label_auc  : how well the feature separates ponds (on the training domain).
@@ -138,17 +132,9 @@ def rank_transferability(
     rows = []
     for c in X_train.columns:
         a = X_train[c].fillna(X_train[c].median())
-        label_auc = (
-            max(roc_auc_score(y, a), 1 - roc_auc_score(y, a))
-            if a.nunique() > 1
-            else 0.5
-        )
+        label_auc = max(roc_auc_score(y, a), 1 - roc_auc_score(y, a)) if a.nunique() > 1 else 0.5
         dv = np.r_[a, X_test[c].fillna(X_train[c].median())]
-        domain_auc = (
-            max(roc_auc_score(dom, dv), 1 - roc_auc_score(dom, dv))
-            if len(np.unique(dv)) > 1
-            else 0.5
-        )
+        domain_auc = max(roc_auc_score(dom, dv), 1 - roc_auc_score(dom, dv)) if len(np.unique(dv)) > 1 else 0.5
         rows.append((c, label_auc, domain_auc))
 
     rank = pd.DataFrame(rows, columns=["feature", "label_auc", "domain_auc"])

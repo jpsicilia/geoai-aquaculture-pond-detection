@@ -44,7 +44,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import sys
 import time
 from pathlib import Path
 
@@ -54,11 +53,10 @@ from lightgbm import LGBMClassifier
 from sklearn.metrics import f1_score, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src"))
+from aquaponds.features import _monthly_indices, build_features, rank_transferability
+from aquaponds.pipeline import LGBM_PARAMS, N_FEATURES, mask_like_test
 
-from features import _monthly_indices, build_features, rank_transferability  # noqa: E402
-from pipeline import LGBM_PARAMS, N_FEATURES, mask_like_test  # noqa: E402
+ROOT = Path(__file__).resolve().parents[2]
 
 S1_BANDS = ["VH", "VV"]
 S2_BANDS = ["blue", "green", "nir", "nira", "re1", "re2", "re3", "red", "swir1", "swir2"]
@@ -140,9 +138,7 @@ def mask_windows(df: pd.DataFrame, raw_cols: list[str], cloud_rate: dict, rng) -
 
 def test_missingness(te: pd.DataFrame, raw_cols: list[str]):
     """Monthly missing rate (as in the pipeline) and per-month S2 cloud-gap rate."""
-    test_miss = {
-        m: (te[[c for c in raw_cols if c.endswith(f"_{m:02d}")]] == -9999).values.mean() for m in range(1, 13)
-    }
+    test_miss = {m: (te[[c for c in raw_cols if c.endswith(f"_{m:02d}")]] == -9999).values.mean() for m in range(1, 13)}
     cloud_rate = {}
     for m in range(1, 13):
         s1_obs = ~(te[[f"{b}_{m:02d}" for b in S1_BANDS]] == -9999).all(axis=1)
