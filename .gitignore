@@ -49,3 +49,6 @@ kaggle.json
 *.pem
 *.key
 .claude/settings.local.json
+
+# Frozen synthetic test inputs (no challenge data)
+!/tests/data/pipeline_input/*.csv
