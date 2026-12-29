@@ -1,8 +1,17 @@
 # Aquaculture pond detection under temporal domain shift
 
-Pixel-level detection of aquaculture ponds from monthly Sentinel-1/2 time series, when the test pixels come from another period and observe only 4-6 consecutive months.
+Pixel-level detection of aquaculture ponds from monthly Sentinel-1/2 time series, when the test pixels come from another period or region and observe only 4-6 consecutive months.
 
 **Paper:** accepted at SBSR 2027 (not yet published; see [How to cite](#how-to-cite)) · **Data:** [FAO/ITU challenge on Zindi](https://zindi.world/competitions/geoai-aquaculture-pond-identification-challenge) · **Experiment log:** [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) · **Tables:** [`results/`](results/)
+
+## Main findings
+
+- Without augmentation, raw bands drop from 0.983 on complete series to 0.716 under test-like gaps.
+- With consecutive-window augmentation they reach 0.965, close to the best feature sets (0.966).
+- Percentiles and the top-18 selection raised the public leaderboard, but the controlled experiment does not confirm them under augmentation.
+- After the gaps are reproduced, a difference between training and test pixels remains (adversarial AUC 0.972).
+
+Scores are 10-seed means of the controlled experiment (reimplementation, `results/reimplementation_original/`); details below.
 
 ```bash
 pip install -e ".[dev,figures]"   # Python 3.12 or 3.14
@@ -68,7 +77,7 @@ The standard-deviation features reveal the domain most strongly: `VH_std`, `NDVI
 
 ## Controlled experiment
 
-The leaderboard cannot separate the effect of missing months from the change of period. The paper's controlled experiment uses only `Train.csv`: 5-fold cross-validation where each validation fold is scored on three test-like masks (one window of 4-6 consecutive observed months plus optical-only gaps at the test set's per-month rate). The original script was lost; `scripts/experiments/controlled_experiment.py` is a **reimplementation**, run over 10 seeds (folds, masks and model). Its means differ from the paper's values by up to 0.010; both are kept apart in `results/`. Criterion and full results: `docs/EXPERIMENTS.md` (R01).
+The leaderboard cannot separate the effect of missing months from the change of period or region. The paper's controlled experiment uses only `Train.csv`: 5-fold cross-validation where each validation fold is scored on three test-like masks (one window of 4-6 consecutive observed months plus optical-only gaps at the test set's per-month rate). The original script was lost; `scripts/experiments/controlled_experiment.py` is a **reimplementation**, run over 10 seeds (folds, masks and model). Its means differ from the paper's values by up to 0.010; both are kept apart in `results/`. Criterion and full results: `docs/EXPERIMENTS.md` (R01).
 
 <p align="center"><img src="figures/controlled_experiment.png" width="760"></p>
 
@@ -85,15 +94,16 @@ Score under test-like masks, mean ± s.d. over 10 seeds, features as submitted (
 What it supports (paired differences over the same seeds, folds and masks; `paired_differences.csv`):
 
 - Raw bands collapse under test-like gaps without augmentation (0.716; 0.983 on complete series). NaN-aware descriptors keep 0.929-0.943 without augmentation, and augmentation lifts every feature set.
+- **Raw bands with window augmentation:** 0.965 ± 0.001, close to all 85 features (0.966 ± 0.002) and means + water (0.966 ± 0.002). Exploratory, defined after seeing the results (`results/exploratory_raw_vs_features.csv`, X01 in the log): the paired differences are +0.0010 (95 % CI [0.0000, 0.0020]) for all 85 and +0.0010 ([−0.0002, 0.0021]) for means + water, both inside the 0.005 margin; with the corrected water frequencies, +0.0007 and +0.0014, also inside it.
 - **Percentiles:** not confirmed under augmentation, the setting of the final pipeline; without augmentation they outperform means by 0.013 (10/10 seeds).
 - **Top 18:** not confirmed in any setting; using all features scores higher in the controlled validation. Choosing the 18 inside each training fold does not change this.
-- **Windows vs. independent months:** windows score higher on average for every feature set: +0.005 for raw bands and about +0.001 for the other sets, below the 0.005 margin fixed beforehand. The submitted pipeline used independent months.
+- **Windows vs. independent months:** windows score higher on average for every feature set: +0.0053 for raw bands (95 % CI [0.0038, 0.0068]), just above the 0.005 margin, which lies inside the interval; about +0.001 for the other sets, below the margin. The submitted pipeline used independent months.
 - **Best combination:** means + water and all features tie under window augmentation.
-- **Residual shift:** an adversarial classifier separates training from test pixels with AUC 0.9985, complete from window-masked training pixels with 0.987, and window-masked training from test pixels with 0.972. Reproducing the gaps does not remove the difference between periods, and without test labels it cannot be measured offline.
+- **Residual shift:** an adversarial classifier separates training from test pixels with AUC 0.9985, complete from window-masked training pixels with 0.987, and window-masked training from test pixels with 0.972. Reproducing the gaps does not remove the difference in period or region, and without test labels its effect on the score cannot be measured offline.
 
 ## Known issues
 
-- **Water-frequency features divide by 12 months, not by the observed months.** In `build_features`, `np.nanmean(x > 0)` counts a missing month as "not water", so `freq_ndwi`, `freq_mndwi`, `freq_awei`, `water_persist`, and the two interactions built on `freq_ndwi` (`permwater_x_max`, `algae_in_water`) shrink as months go missing. Training pixels are complete and are not affected; `freq_ndwi` changes for 68.4 % of test pixels (`results/test_missingness_summary.csv`). The paper declares this error: these six water descriptors divide by twelve months, and correcting them lowers the missingness-only adversarial AUC from 0.987 to 0.951. The submitted pipeline keeps the error so that it reproduces the submission; the corrected version is `build_features(..., water_frequency="observed")`. In the controlled experiment (10 seeds) none of the conclusions above changes with the correction, but the adversarial AUC between complete and window-masked training pixels drops from 0.987 to 0.951 (`results/reimplementation_fixed/`), so part of that separability came from the error. The corrected pipeline has not been scored on the hidden test set.
+- **Water-frequency features divide by 12 months, not by the observed months.** In `build_features`, `np.nanmean(x > 0)` counts a missing month as "not water", so `freq_ndwi`, `freq_mndwi`, `freq_awei`, `water_persist`, and the two interactions built on `freq_ndwi` (`permwater_x_max`, `algae_in_water`) shrink as months go missing. Complete training pixels are not affected, but their masked copies are: the two augmentation copies in the pipeline (`mask_like_test`, then `build_features`) and, in the controlled experiment, the augmentation copies and the test-like validation masks. `freq_ndwi` changes for 68.4 % of test pixels (`results/test_missingness_summary.csv`). The paper declares this error: these six water descriptors divide by twelve months, and correcting them lowers the missingness-only adversarial AUC from 0.987 to 0.951. The submitted pipeline keeps the error so that it reproduces the submission; the corrected version is `build_features(..., water_frequency="observed")`. In the controlled experiment (10 seeds) none of the conclusions above changes with the correction, but the adversarial AUC between complete and window-masked training pixels drops from 0.987 to 0.951 (`results/reimplementation_fixed/`), so part of that separability came from the error. The corrected pipeline has not been scored on the hidden test set.
 
 ## Limitations
 
