@@ -1,0 +1,7 @@
+step,public_score,private_score,code_in_repo,source
+Raw 144 bands into LightGBM,0.570,,no,"Zindi public leaderboard during the competition; recorded by the author in the initial commit (206551d, README)"
+Initial baseline,0.777,,no,"Zindi public leaderboard; recorded in 206551d (README)"
++ NaN-aware features and the fixed 0.5 threshold,0.803,,no,"Zindi public leaderboard; recorded in 206551d (README)"
++ transferability selection (top 18),0.881,,no,"Zindi public leaderboard; recorded in 206551d (README)"
++ percentile descriptors (with independent-month augmentation),0.907,,"yes, per the original docstring (src/aquaponds/pipeline.py with SELF_TRAINING = False); not re-checked","Zindi public leaderboard; recorded in 206551d (README and pipeline.py docstring)"
++ confident self-training (final submission),0.9109,0.9092,"yes (src/aquaponds/pipeline.py; file reproduced byte for byte, SHA-256 8d4e7c10...)","Zindi leaderboards; recorded in 206551d (README). Final rank 123 of 604"

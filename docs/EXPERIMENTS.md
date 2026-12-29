@@ -3,6 +3,58 @@
 Hypothesis and decision criterion are written here before each run. Results are
 added afterwards, including the ones that contradict earlier claims.
 
+That rule applies from R01 on. The competition entries below (C01-C06) were
+reconstructed afterwards from the author's notes (`docs/methodology.md` in the
+initial commit, 206551d): **no adoption criterion was fixed before those runs**,
+and each change was judged on the public leaderboard, which is noisy and was
+read many times.
+
+## Competition (2026, reconstructed; criteria not fixed before)
+
+Problem framing, from the author's notes: each sample is one pixel with 12 bands
+x 12 months and no coordinates; training pixels are complete, and each test
+pixel observes one window of 4-6 consecutive months plus optical-only gaps
+(`results/test_missingness_summary.csv`). Diagnoses recorded at the time:
+
+- Internal cross-validation on complete training pixels read about 0.97-0.99
+  while the public leaderboard read 0.80-0.91, so source-only validation was not
+  a reliable guide (author's notes; the individual runs were not kept).
+- An adversarial classifier separates training from test pixels almost
+  perfectly (reimplementation: AUC 0.9985, `results/reimplementation_original/adversarial.csv`).
+
+Public leaderboard history (`results/leaderboard.csv`; order as listed in the author's notes):
+
+| ID | Change | Criterion fixed before | Public score | Decision |
+|---|---|---|---|---|
+| C00 | Raw 144 bands into LightGBM | none | 0.570 | Rejected |
+| C01 | Initial baseline | none | 0.777 | Starting point |
+| C02 | `-9999` to NaN, NaN-aware features, fixed 0.5 threshold | none | 0.803 | Adopted |
+| C03 | Transferability selection, top 18 (transductive) | none | 0.881 | Adopted |
+| C04 | Percentiles instead of mean-type statistics | none | 0.907 | Adopted |
+| C05 | Confident self-training, 4 iterations, threshold 0.85 | none | 0.9109 (private 0.9092) | Adopted, final |
+
+Notes on these entries:
+- C03-C04: the largest gain came from the selection (+0.078), not from the
+  percentiles (+0.026). It is not recorded whether C03 already used the
+  missing-data augmentation; C04 did. The C04 gain may therefore mix
+  percentiles and augmentation. R01 does not confirm either the percentiles
+  (under augmentation) or the top-18 selection.
+- N = 18 and the 0.85 threshold: selection procedure not recorded.
+- The augmentation drops each month independently at the test set's monthly
+  rate; it does not reproduce the test's consecutive windows.
+
+Tried during the competition, not reproducible here (no code or identifiable
+submission in this repository; no scores are reported): covariance alignment
+(CORAL), domain-adversarial training (DANN), a temporal Transformer with
+self-supervised pre-training, harmonic regression features, probability
+calibration (Saerens EM, isotonic) and ensembles of HistGBM / random forest
+with LightGBM.
+
+Post-mortem (author's notes): final rank 123 of 604; public 0.9109, private
+0.9092. Several teams scored higher on the private split and kept their scores
+from public to private, so there was generalisable signal this approach did not
+capture. Revisiting the published top solutions is the open lead.
+
 ## R01 — Multi-seed rerun of the controlled experiment (reimplementation)
 
 Date written: 2026-12-28, before running.
