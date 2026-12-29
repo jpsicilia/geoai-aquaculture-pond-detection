@@ -30,3 +30,15 @@ submission:
 # the exact environment of requirements.txt (LightGBM can differ slightly across machines).
 verify-submission: submission
 	echo "$(SUBMISSION_SHA256)  outputs/submission.csv" | sha256sum -c -
+
+.PHONY: missingness experiment
+
+# Aggregate tables of the test observation pattern (results/test_*.csv).
+missingness:
+	$(PYTHON) scripts/data/01_test_missingness.py --data-dir $(DATA_DIR) --out results
+
+# Controlled experiment (configs/controlled_experiment.toml), both variants; about 15-25 min each
+# on a 16-core CPU. Copy the outputs to results/reimplementation_<variant>/ to update the tables.
+experiment:
+	$(PYTHON) scripts/experiments/controlled_experiment.py --variant original --data-dir $(DATA_DIR) --out outputs/r01/original
+	$(PYTHON) scripts/experiments/controlled_experiment.py --variant fixed --data-dir $(DATA_DIR) --out outputs/r01/fixed

@@ -1,0 +1,19 @@
+# Controlled experiment of the SBSR 2027 paper (reimplementation, R01 in docs/EXPERIMENTS.md).
+# Read by scripts/experiments/controlled_experiment.py. Changing a value changes the results.
+
+# Each seed sets the fold split, the validation masks, the augmentation masks and the
+# LightGBM random_state. Seed 42 reproduces the first single-seed run.
+seeds = [42, 43, 44, 45, 46, 47, 48, 49, 50, 51]
+n_folds = 5
+n_validation_masks = 3     # test-like masks per validation fold
+augmented_copies = 2       # masked copies added to each complete training fold
+window_lengths = [4, 5, 6] # observed months per pixel in the test-like mask
+
+# Versioned folds (IDs only). Used if the file exists; written from the seeds otherwise.
+splits_file = "data/splits/controlled_experiment_folds.csv"
+
+[decision]
+# Pre-registered in docs/EXPERIMENTS.md (R01) before running.
+margin = 0.005
+t_quantile = 2.262         # two-sided 95 % Student t quantile
+t_df = 9                   # degrees of freedom it belongs to (10 seeds)

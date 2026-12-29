@@ -1,0 +1,14 @@
+quantity,value
+train_pixels,1821.0
+train_pond_fraction,0.40362438220757824
+train_missing_values,0.0
+test_pixels,1030.0
+test_missing_value_fraction,0.605151024811219
+test_pixels_window_4,345.0
+test_pixels_window_5,343.0
+test_pixels_window_6,342.0
+test_window_start_min,1.0
+test_window_start_max,9.0
+test_pixels_with_optical_only_gaps,273.0
+test_fraction_with_optical_only_gaps,0.2650485436893204
+test_max_optical_only_gaps_per_pixel,3.0
