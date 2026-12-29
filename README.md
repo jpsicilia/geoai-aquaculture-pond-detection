@@ -28,14 +28,13 @@ Public leaderboard history (`results/leaderboard.csv`; no adoption criterion was
 
 | Step | Public score |
 |---|---|
-| Raw 144 bands into LightGBM | 0.570 |
 | Initial baseline | 0.777 |
 | + `-9999` to NaN, NaN-aware features, fixed 0.5 threshold | 0.803 |
 | + transferability selection, top 18 | 0.881 |
 | + percentiles instead of mean-type statistics | 0.907 |
 | + confident self-training (final) | 0.9109 |
 
-The largest gain came from the selection (+0.078), not from the percentiles (+0.026). It is not recorded whether the 0.881 submission already used the missing-data augmentation; the 0.907 one did, so that gain may mix percentiles and augmentation. Both the percentiles and the top-18 selection improved the leaderboard, but the controlled experiment below does not confirm either of them.
+Feeding the 144 raw bands to LightGBM scored 0.570 (when, relative to these steps, is not recorded). The largest gain came from the selection (+0.078), not from the percentiles (+0.026). It is not recorded whether the 0.881 submission already used the missing-data augmentation; the 0.907 one did, so that gain may mix percentiles and augmentation. Both the percentiles and the top-18 selection improved the leaderboard, but the controlled experiment below does not confirm either of them.
 
 ## The problem
 

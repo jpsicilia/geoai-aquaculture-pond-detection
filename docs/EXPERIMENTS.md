@@ -22,11 +22,11 @@ pixel observes one window of 4-6 consecutive months plus optical-only gaps
 - An adversarial classifier separates training from test pixels almost
   perfectly (reimplementation: AUC 0.9985, `results/reimplementation_original/adversarial.csv`).
 
-Public leaderboard history (`results/leaderboard.csv`; order as listed in the author's notes):
+Public leaderboard history (`results/leaderboard.csv`; C01-C05 in the order of the author's notes):
 
 | ID | Change | Criterion fixed before | Public score | Decision |
 |---|---|---|---|---|
-| C00 | Raw 144 bands into LightGBM | none | 0.570 | Rejected |
+| C00 | Raw 144 bands into LightGBM (position in the sequence not recorded) | none | 0.570 | Rejected |
 | C01 | Initial baseline | none | 0.777 | Starting point |
 | C02 | `-9999` to NaN, NaN-aware features, fixed 0.5 threshold | none | 0.803 | Adopted |
 | C03 | Transferability selection, top 18 (transductive) | none | 0.881 | Adopted |
