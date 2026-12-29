@@ -61,4 +61,59 @@ noise.
 split, mask and model variability only. It says nothing about the residual
 period/region shift between Train and Test.
 
-**Result.** Pending.
+**Result** (run 2026-12-28; files in `results/reimplementation_original/` and
+`results/reimplementation_fixed/`; 10-seed mean ± s.d. across seeds).
+
+Score under test-like masks, `original` variant (features as submitted):
+
+| Feature set | No augmentation | Independent months | Consecutive windows |
+|---|---|---|---|
+| Raw 144 bands | 0.716 ± 0.007 | 0.960 ± 0.001 | 0.965 ± 0.002 |
+| Means + water | 0.929 ± 0.003 | 0.965 ± 0.002 | 0.966 ± 0.002 |
+| Percentiles + water | 0.943 ± 0.003 | 0.962 ± 0.002 | 0.963 ± 0.002 |
+| All 85 | 0.940 ± 0.003 | 0.965 ± 0.002 | 0.966 ± 0.002 |
+| Top-18, global | 0.933 ± 0.002 | 0.949 ± 0.001 | 0.951 ± 0.002 |
+| Top-18, per fold | 0.933 ± 0.003 | 0.949 ± 0.002 | 0.950 ± 0.003 |
+
+The reimplementation differs from the paper's values by up to 0.010
+(means + water, no augmentation: 0.929 vs. 0.939).
+
+Paired differences (A − B, mean over 10 seeds; `original` / `fixed`):
+
+| Comparison | No augmentation | Independent months | Consecutive windows |
+|---|---|---|---|
+| Percentiles − means | +0.013 / +0.017, A better (10/10 seeds) | −0.004 / −0.003, B better, inside margin | −0.003 / −0.003, B better, inside margin |
+| Top-18 global − all 85 | −0.007 / −0.013, B better | −0.016 / −0.020, B better | −0.016 / −0.019, B better |
+| Top-18 per fold − all 85 | −0.007 / −0.010, B better | −0.016 / −0.018, B better | −0.016 / −0.017, B better |
+| Top-18 per fold − global | +0.001 / +0.003 | 0.000 / +0.003 | 0.000 / +0.002 |
+| All 85 + windows − means + windows | | | 0.000 / −0.001, no practical difference |
+
+Windows − independent months: raw bands +0.005 (A better); every other
+feature set between +0.001 and +0.002, inside the margin, never B better.
+
+Adversarial AUC (mean ± s.d. over 10 seeds; `original` / `fixed`):
+train vs. test 0.9985 ± 0.0003 / 0.9938 ± 0.0003; train vs. window-masked
+train 0.987 ± 0.001 / 0.951 ± 0.002; window-masked train vs. test
+0.972 ± 0.002 / 0.971 ± 0.002.
+
+**Decision.**
+- Percentiles: not confirmed under augmentation, the setting of the final
+  pipeline; without augmentation they outperform means by 0.013 (10/10 seeds).
+  It is not recorded whether the 0.881 submission already used augmentation;
+  the 0.907 submission did (docstring of `src/pipeline.py`). The leaderboard
+  gain 0.881 → 0.907 may therefore mix percentiles and augmentation.
+- Top-18: not confirmed in any setting; using all features scores higher in
+  the controlled validation. Choosing the top-18 inside each training fold
+  does not change this.
+- Best combination: means + water and all features tie under window
+  augmentation. No winner is declared.
+- Water-frequency fix: no conclusion above changes sign. The AUC between
+  complete and window-masked training (missingness only) drops from 0.987 to
+  0.951, so part of that separability came from the error itself (see Known
+  issues in the README).
+
+**Amendment (2026-12-28, written after seeing the results).** The criterion
+above did not say how to label an interval that excludes 0 and also lies
+entirely inside ±0.005. Such comparisons are reported with both facts, for
+example "B better than A (inside 0.005 margin)". The original criterion is
+left unchanged above.
