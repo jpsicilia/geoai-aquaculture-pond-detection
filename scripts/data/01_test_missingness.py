@@ -3,7 +3,7 @@
 Writes aggregate counts only (no pixel values):
 - test_observed_windows.csv: pixels per (start month, length) of the observed window
 - test_missingness_by_month.csv: per-month rates of all-band gaps and optical-only gaps
-- test_missingness_summary.csv: headline numbers quoted in the README
+- test_missingness_summary.csv: headline numbers quoted in the README (including how many\n  test pixels change freq_ndwi when the water frequencies divide by observed months)
 
 Usage:
     python scripts/data/01_test_missingness.py --data-dir data/raw --out results
@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from aquaponds.features import build_features
 from aquaponds.masks import MONTHS, NODATA, S1_BANDS, S2_BANDS, observed_windows
 
 
@@ -63,6 +64,10 @@ def main():
         "test_fraction_with_optical_only_gaps": float((w.s2_only_gaps > 0).mean()),
         "test_max_optical_only_gaps_per_pixel": int(w.s2_only_gaps.max()),
     }
+    # Known issue: how many test pixels change freq_ndwi when it divides by observed months.
+    sub = build_features(te, raw_cols)["freq_ndwi"]
+    obs = build_features(te, raw_cols, water_frequency="observed")["freq_ndwi"]
+    summary["test_fraction_freq_ndwi_changed_by_fix"] = float(((sub - obs).abs() > 1e-12).mean())
     pd.Series(summary, name="value").rename_axis("quantity").to_csv(args.out / "test_missingness_summary.csv")
     print(pd.Series(summary).to_string())
     assert np.isclose(windows.n_pixels.sum(), len(te))

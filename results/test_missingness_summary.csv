@@ -12,3 +12,4 @@ test_window_start_max,9.0
 test_pixels_with_optical_only_gaps,273.0
 test_fraction_with_optical_only_gaps,0.2650485436893204
 test_max_optical_only_gaps_per_pixel,3.0
+test_fraction_freq_ndwi_changed_by_fix,0.6844660194174758
