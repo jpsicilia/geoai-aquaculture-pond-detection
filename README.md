@@ -106,6 +106,10 @@ Documenting what *failed* is part of the contribution — it maps the ceiling of
 
 ---
 
+## Known issues
+
+- **Water-frequency features divide by 12 months, not by the observed months.** In `src/features.py`, `np.nanmean(x > 0)` counts a missing month as "not water", so `freq_ndwi`, `freq_mndwi`, `freq_awei` and `water_persist` (and `permwater_x_max`, `algae_in_water`, which use `freq_ndwi`) shrink as months go missing. Training pixels are complete and are not affected; `freq_ndwi` changes for 68.4 % of test pixels. The submitted pipeline is kept as it was, error included, so that it reproduces the submission. In the controlled experiment (10 seeds), the fix changes no conclusion, but the adversarial AUC between complete and window-masked training (missingness only) drops from 0.987 to 0.951. Details: `docs/EXPERIMENTS.md` (R01) and `results/`.
+
 ## Reproducing
 
 ```bash
